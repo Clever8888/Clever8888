@@ -1,0 +1,251 @@
+:root {
+    --bg-color: #1a1a1a;
+    --text-color: #e0e0e0;
+    --accent-color: #c4a484; /* 檀木色 */
+    --panel-bg: #2d2d2d;
+    --border-color: #444;
+    --btn-bg: #3d3d3d;
+    --btn-hover: #505050;
+    --save-color: #4CAF50;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+#game-container {
+    width: 1200px;
+    height: 800px;
+    background: var(--panel-bg);
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+header {
+    background: #252525;
+    padding: 10px 20px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    color: var(--accent-color);
+    letter-spacing: 2px;
+}
+
+#status-bar {
+    font-size: 0.9rem;
+    color: #888;
+    display: flex;
+    align-items: center;
+}
+
+#reset-btn {
+    background: transparent;
+    border: 1px solid #444;
+    color: #666;
+    padding: 2px 8px;
+    margin-left: 15px;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    transition: all 0.2s;
+}
+
+#reset-btn:hover {
+    border-color: #ff4444;
+    color: #ff4444;
+}
+
+#save-hint {
+    margin-left: 20px;
+    color: var(--save-color);
+    opacity: 0;
+    transition: opacity 0.5s;
+}
+
+main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 250px;
+    grid-template-rows: 1fr 200px;
+    gap: 15px;
+    padding: 20px;
+}
+
+#scene-display {
+    grid-column: 1 / 2;
+    background: #1e1e1e;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start; /* 改为 flex-start 防止内容过多时挤压布局 */
+    align-items: center;
+    position: relative;
+    overflow-y: auto;
+}
+
+#scene-description {
+    line-height: 1.8;
+    font-size: 1.2rem;
+    text-align: justify;
+    max-width: 700px;
+}
+
+#action-panel {
+    grid-column: 1 / 2;
+    grid-row: 2 / 3;
+    background: #252525;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+}
+
+#guide-text {
+    font-size: 0.85rem;
+    color: #777;
+    margin-bottom: 10px;
+}
+
+#actions-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    flex: 1;
+    min-height: 0;
+    align-content: flex-start;
+}
+
+.action-btn {
+    background: var(--btn-bg);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+    padding: 0 15px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 1rem;
+    /* 统一按钮大小 */
+    flex: 0 0 calc(50% - 7.5px); /* 每行两个按钮，确保宽度不会因内容而变化 */
+    width: calc(50% - 7.5px);
+    height: 50px;
+    line-height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    min-width: 0;
+}
+
+.action-btn:hover {
+    background: var(--btn-hover);
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+}
+
+#sidebar {
+    grid-column: 2 / 3;
+    grid-row: 1 / 3;
+    background: #252525;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 0; /* 移除内边距以更好地控制子项 */
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+#inventory, #clues {
+    flex: 1 1 0; /* 平分空间，避免因内容撑开 */
+    display: flex;
+    flex-direction: column;
+    padding: 15px;
+    min-height: 0; /* 允许在内容过多时收缩并滚动 */
+    overflow: hidden;
+}
+
+#inventory {
+    border-bottom: 1px solid var(--border-color);
+}
+
+#sidebar h3 {
+    margin-top: 0;
+    font-size: 0.95rem;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 8px;
+    color: var(--accent-color);
+    flex-shrink: 0;
+}
+
+#sidebar ul {
+    list-style: none;
+    padding: 0;
+    margin: 5px 0 0 0;
+    font-size: 0.85rem;
+    overflow-y: auto; /* 列表内部滚动 */
+    scrollbar-gutter: stable;
+    flex: 1;
+    min-height: 0;
+}
+
+#sidebar li {
+    padding: 5px 0;
+    border-bottom: 1px dashed #333;
+}
+
+footer {
+    height: 100px;
+    background: #1e1e1e;
+    border-top: 1px solid var(--border-color);
+    padding: 15px 20px;
+    font-size: 0.9rem;
+    color: #666;
+}
+
+#message-log {
+    height: 100%;
+    overflow-y: auto;
+}
+
+/* 动画效果 */
+.fade-in {
+    animation: fadeIn 0.5s forwards;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.mirrored {
+    transform: scaleX(-1);
+}

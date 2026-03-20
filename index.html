@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>深渊密径 - 密室逃脱</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="game-container">
+        <header>
+            <h1>深渊密径</h1>
+            <div id="status-bar">
+                <span id="location">当前位置：封闭书房</span>
+                <button id="reset-btn">重新开始</button>
+                <span id="save-hint">进度已保存</span>
+            </div>
+        </header>
+
+        <main>
+            <section id="scene-display">
+                <div id="scene-description">
+                    <p id="narrative-text">你刚跨过书房门槛，身后的实木大门就发出“咔嗒”一声闷响，自动落锁反扣。你快步回头拧动把手，大门纹丝不动。环顾四周，这是一间完全封闭的房间，没有窗户可以破拆，没有工具可以破门，只能在房间里寻找出路。</p>
+                </div>
+                <div id="visual-feedback">
+                    <!-- 动态反馈区域 -->
+                </div>
+            </section>
+
+            <section id="action-panel">
+                <div id="guide-text">💡 点击下方动作进行探索，错选无惩罚。</div>
+                <div id="actions-list">
+                    <!-- 动作按钮将由 JS 动态生成 -->
+                </div>
+            </section>
+
+            <aside id="sidebar">
+                <div id="inventory">
+                    <h3>随身背包</h3>
+                    <ul id="item-list">
+                        <!-- 道具列表 -->
+                    </ul>
+                </div>
+                <div id="clues">
+                    <h3>已获线索</h3>
+                    <ul id="clue-list">
+                        <!-- 线索列表 -->
+                    </ul>
+                </div>
+            </aside>
+        </main>
+
+        <footer>
+            <div id="message-log">
+                <!-- 历史消息记录 -->
+            </div>
+        </footer>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
