@@ -249,3 +249,63 @@ footer {
 .mirrored {
     transform: scaleX(-1);
 }
+
+/* 通知提示框 */
+.notification {
+    position: fixed;
+    top: 10%;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #fff;
+    padding: 15px 30px;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    z-index: 1000;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    text-align: center;
+    min-width: 300px;
+    max-width: 80%;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+}
+
+.notification.show {
+    opacity: 1;
+}
+
+/* 道具通知样式 */
+.item-notification {
+    background: rgba(76, 175, 80, 0.9); /* 绿色 */
+    border-left: 4px solid #4CAF50;
+}
+
+/* 线索通知样式 */
+.clue-notification {
+    background: rgba(33, 150, 243, 0.9); /* 蓝色 */
+    border-left: 4px solid #2196F3;
+}
+
+/* 响应式调整 */
+@media (max-width: 768px) {
+    #game-container {
+        width: 95%;
+        margin: 10px auto;
+    }
+    
+    #sidebar {
+        width: 100%;
+        margin-top: 20px;
+    }
+    
+    #scene-display {
+        width: 100%;
+    }
+    
+    .notification {
+        top: 15%;
+        padding: 10px 20px;
+        font-size: 14px;
+        min-width: 250px;
+    }
+}

@@ -32,6 +32,7 @@ const gameState = {
         numberPasswordReady: false,
         fullPasswordReady: false,
         hasBadge: false,
+        hasPen: false,
         // Level 6 Flags
         powerOn: false,
         badgeVerified: false,
@@ -81,10 +82,11 @@ const gameState = {
 
 const scenes = {
     start: {
-        description: "🚪 你刚跨过书房门槛，身后的实木大门就发出「咔嗒」一声闷响，自动落锁。环顾四周，午后的阳光透过厚重的窗帘缝隙洒进房间，在檀木家具上投下斑驳的光影。空气中弥漫着陈旧纸张和木质家具的混合气息，显得有些沉闷。房间中央的黑檀木书桌上摆放着一本皮面笔记本，左侧是通顶的实木书架，右侧是一座古老的机械挂钟。作为私家侦探，你必须找到出路，揭开这个封闭空间的秘密。",
+        description: "🚪 你刚跨过书房门槛，身后的实木大门就发出「咔嗒」一声闷响，自动落锁。环顾四周，午后的阳光透过厚重的窗帘缝隙洒进房间，在檀木家具上投下斑驳的光影。空气中弥漫着陈旧纸张和木质家具的混合气息，显得有些沉闷。房间中央的黑檀木书桌上摆放着一本皮面笔记本，左侧是通顶的实木书架，右侧是一座古老的机械挂钟。作为私家侦探，你受委托调查周承安的失踪案，追踪线索来到这处隐秘的住所，却不慎触发了机关，被困其中。你必须找到出路，揭开这个封闭空间的秘密，同时收集周承安失踪背后的真相。",
         onEnter: () => {
             showSaveHint("第一关·封闭书房开始！");
             logMessage("💭 空气中弥漫着陈旧纸张的味道，午后的阳光在尘埃中闪烁...");
+            logMessage("📜 委托人告诉你：周承安是商界知名人士，三天前突然失踪，最后出现的地点就是这处住所。警方调查无果，家属委托你私下调查。你发现这里隐藏着不为人知的密室，深入探索时触发了机关，被困其中。");
         },
         actions: [
             { text: "🔍 环视整个房间", next: 'look_around' },
@@ -194,13 +196,14 @@ const scenes = {
         ]
     },
     check_floor: {
-        description: "你蹲下身，仔细查看地板右下角的缝隙。缝隙不大，但边缘的地板有些松动。你用手指轻轻撬开边缘的地板，发现下面有一个小空间。在这个空间里，你找到了一小片日记碎片（1/4）。碎片上写着半行模糊的字迹，似乎记录着某种往事，纸张已经有些泛黄，边缘也有些破损。",
+        description: "你蹲下身，仔细查看地板右下角的缝隙。缝隙不大，但边缘的地板有些松动。你用手指轻轻撬开边缘的地板，发现下面有一个小空间。在这个空间里，你找到了一小片日记碎片（1/4）。碎片上写着半行模糊的字迹，似乎记录着某种往事，纸张已经有些泛黄，边缘也有些破损。你仔细辨认，上面写着：「2018年3月，我终于在商界站稳脚跟。那些曾经看不起我的人，现在都成了我棋盘上的棋子。我建立了这个密室，作为我真正的据点，表面上我是成功的商人，实际上...」",
         onEnter: () => {
             if (!gameState.flags.foundDiaryFragment) {
                 gameState.flags.foundDiaryFragment = true;
                 addItem("日记碎片 (1/4)");
                 showSaveHint("发现隐藏道具");
                 logMessage("💭 这是日记的一部分，看起来需要找到其他碎片才能了解完整的故事...");
+                addClue("日记碎片1：记录了周承安在商界崛起的过程");
             }
         },
         actions: [
@@ -299,23 +302,24 @@ const scenes = {
         actions: [
             { text: "🔍 用放大镜查看墙上的泛黄名单", next: 'use_magnifier', condition: () => gameState.inventory.includes("破碎放大镜") },
             { text: "🗄️ 打开办公桌下方的小抽屉", next: 'open_desk_drawer' },
-            { text: "检查打字机", next: 'check_typewriter' },
+            { text: "检查打字机", next: 'check_typewriter_2' },
             { text: "继续探索", next: 'enter_archive_room' }
         ]
     },
-    check_typewriter: {
+    check_typewriter_2: {                                
         description: "你仔细查看桌上的老式打字机，它是黑色的，带有金属按键。虽然有些年头了，但按键仍然灵活。你注意到打字机上有一张半张纸，上面有一些模糊的字迹，但无法辨认清楚。",
         actions: [
             { text: "返回查看其他物品", next: 'check_desk_items' }
         ]
     },
     open_desk_drawer: {
-        description: "你拉开办公桌下方的小抽屉，抽屉滑动得有些吃力。里面没有密码线索，只有一些零散的文具和一张日记碎片(2/4)。这片碎片上的字迹比第一片清晰一些，似乎记录着某个秘密计划的细节。",
+        description: "你拉开办公桌下方的小抽屉，抽屉滑动得有些吃力。里面没有密码线索，只有一些零散的文具和一张日记碎片(2/4)。这片碎片上的字迹比第一片清晰一些，似乎记录着某个秘密计划的细节。你仔细阅读，上面写着：「2019年6月，与黑恶势力的合作已经初见成效。他们提供资金，我提供合法的商业掩护。通过邮局的秘密渠道，我们的交易从未被发现。但我知道，这是一条不归路，一旦开始，就无法回头...」",
         onEnter: () => {
             if (!gameState.inventory.includes("日记碎片 (2/4)")) {
                 addItem("日记碎片 (2/4)");
                 showSaveHint("获得：日记碎片 (2/4)");
                 logMessage("💭 已经找到两片日记碎片了，还需要找到另外两片...");
+                addClue("日记碎片2：记录了周承安与黑恶势力的秘密合作");
             }
         },
         actions: [
@@ -495,12 +499,13 @@ const scenes = {
         ]
     },
     open_monitoring_drawer: {
-        description: "你拉开操作台的小抽屉，抽屉滑动得很顺畅。里面躺着一片日记碎片(3/4)，碎片上记录了富商为了隐藏重要线索刻意断开主电源的细节。日记中提到，这样做是为了防止监控系统泄露秘密。",
+        description: "你拉开操作台的小抽屉，抽屉滑动得很顺畅。里面躺着一片日记碎片(3/4)，碎片上记录了富商为了隐藏重要线索刻意断开主电源的细节。你仔细阅读，上面写着：「2020年11月，警方开始调查我的商业往来。监控室记录了太多秘密，必须销毁。我切断了主电源，所有监控数据都消失了。但我知道，这只是暂时的安全，他们迟早会找到更多证据...」",
         onEnter: () => {
             if (!gameState.inventory.includes("日记碎片 (3/4)")) {
                 addItem("日记碎片 (3/4)");
                 showSaveHint("获得：日记碎片 (3/4)");
                 logMessage("💭 已经找到三片日记碎片了，就差最后一片...");
+                addClue("日记碎片3：记录了周承安故意断电销毁监控证据");
             }
         },
         actions: [
@@ -637,7 +642,7 @@ const scenes = {
         ]
     },
     move_mirror_bookshelf: {
-        description: "你按照线索的提示，反向推动书架空缺处的书籍。书籍开始缓慢移动，书架内侧发出轻微的机械转动声。突然，一个暗格从书架中弹出，里面是最后一本日记碎片(4/4)！碎片上记录了富商设计镜像密室躲避追杀的往事，以及他隐藏的重要秘密。",
+        description: "你按照线索的提示，反向推动书架空缺处的书籍。书籍开始缓慢移动，书架内侧发出轻微的机械转动声。突然，一个暗格从书架中弹出，里面是最后一本日记碎片(4/4)！碎片上记录了富商设计镜像密室躲避追杀的往事，以及他隐藏的重要秘密。你仔细阅读，上面写着：「2021年8月，我设计了镜像密室作为最后的退路。如果有一天我被追杀，这里就是我的逃生通道。所有核心罪证都藏在双层保险库中，只有我知道密码。但我也知道，这些秘密终将暴露，只是时间问题...」",
         onEnter: () => {
             if (!gameState.flags.diaryComplete) {
                 gameState.flags.diaryComplete = true;
@@ -645,6 +650,7 @@ const scenes = {
                 showSaveHint("集齐所有日记碎片！");
                 addClue("日记已完整，揭示了富商的秘密");
                 logMessage("🎉 你集齐了所有日记碎片，现在可以了解完整的故事了...");
+                addClue("日记碎片4：记录了周承安设计镜像密室作为逃生通道");
             }
         },
         actions: [
@@ -689,6 +695,8 @@ const scenes = {
     check_post_office_map: {
         description: "你走到右侧墙面，仔细查看那张褪色的邮局地图。地图上标记着各个信箱的位置和功能，在角落的小字里你发现一行模糊的标注：「重要信件请投3号信箱」。这似乎是个重要的提示。",
         onEnter: () => {
+            gameState.currentLocation = "密语邮局";
+            updateLocation();
             addClue("地图提示：重要信件应投3号信箱");
         },
         actions: [
@@ -698,6 +706,8 @@ const scenes = {
     check_password_door: {
         description: "你走近密码门，门上镶嵌着一个混合密码盘，分为两部分：上半部分是3位字母转盘，下半部分是3位数字键盘。门框上刻着一行小字：「密语藏于信，数字隐于名」。",
         onEnter: () => {
+            gameState.currentLocation = "密语邮局";
+            updateLocation();
             if (!gameState.flags.checkedPasswordDoor) {
                 gameState.flags.checkedPasswordDoor = true;
                 addClue("密码门需要：3位字母+3位数字");
@@ -710,6 +720,10 @@ const scenes = {
     },
     check_mailboxes: {
         description: "你走到左侧墙面前，6个铜制信箱整齐排列，编号从1到6。每个信箱都有一个小巧的锁孔。3号信箱似乎有些特别，上面贴着一张褪色的标签。",
+        onEnter: () => {
+            gameState.currentLocation = "密语邮局";
+            updateLocation();
+        },
         actions: [
             { text: "🔑 用黄铜钥匙打开3号信箱", next: 'open_mailbox_3', condition: () => gameState.inventory.includes("黄铜抽屉钥匙") },
             { text: "查看3号信箱上的标签", next: 'check_mailbox_label' },
@@ -719,6 +733,8 @@ const scenes = {
     check_mailbox_label: {
         description: "你凑近细看3号信箱上的褪色标签，隐约能辨认出「收件人：Y.M.X」的字样，后面还有一行模糊的小字。",
         onEnter: () => {
+            gameState.currentLocation = "密语邮局";
+            updateLocation();
             addClue("3号信箱标签：收件人Y.M.X");
         },
         actions: [
@@ -729,6 +745,8 @@ const scenes = {
     open_mailbox_3: {
         description: "你拿出黄铜钥匙，插入3号信箱的锁孔，轻轻转动。信箱门弹开，里面躺着一封泛黄的信件，信封上印有邮戳日期和几个数字。",
         onEnter: () => {
+            gameState.currentLocation = "密语邮局";
+            updateLocation();
             if (!gameState.flags.openedMailbox3) {
                 gameState.flags.openedMailbox3 = true;
                 gameState.flags.hasLetter = true;
@@ -744,6 +762,10 @@ const scenes = {
     },
     check_other_mailboxes: {
         description: "你依次检查其他信箱，但都锁着，无法打开。只有3号信箱里有东西。",
+        onEnter: () => {
+            gameState.currentLocation = "密语邮局";
+            updateLocation();
+        },
         actions: [
             { text: "返回邮局大厅", next: 'enter_post_office' }
         ]
@@ -751,6 +773,8 @@ const scenes = {
     read_letter: {
         description: "你拆开泛黄的信件，信纸上的字迹工整但有些褪色。信件内容是一段密语：「月明心照，夜深人静，寄语远方，思念无尽。」每句首字连起来是「月夜寄思」，落款处有三个数字：7、4、1。",
         onEnter: () => {
+            gameState.currentLocation = "密语邮局";
+            updateLocation();
             addClue("信件密语：月明心照、夜深人静、寄语远方、思念无尽");
             addClue("首字连读：月夜寄思 -> YMX");
             addClue("落款数字：7、4、1");
@@ -766,6 +790,8 @@ const scenes = {
     examine_letter_detail: {
         description: "你用破碎放大镜仔细查看信件，在信纸角落发现一行极小的字：「密码组合YMX741，对应出口大门」。这验证了你的推断！",
         onEnter: () => {
+            gameState.currentLocation = "密语邮局";
+            updateLocation();
             gameState.flags.fullPasswordReady = true;
             addClue("完整密码确认：YMX741");
             showSaveHint("密码已确认！");
@@ -778,6 +804,8 @@ const scenes = {
     check_counter: {
         description: "柜台由深色橡木制成，表面光滑。上面放着一台老式打字机、一瓶墨水，以及几片散落的信件碎片。柜台下方有一个小抽屉。",
         onEnter: () => {
+            gameState.currentLocation = "密语邮局";
+            updateLocation();
             if (!gameState.flags.checkedCounter) {
                 gameState.flags.checkedCounter = true;
             }
@@ -785,13 +813,15 @@ const scenes = {
         actions: [
             { text: "查看信件碎片", next: 'check_letter_fragments' },
             { text: "打开柜台下方的抽屉", next: 'open_counter_drawer' },
-            { text: "检查打字机", next: 'check_typewriter' },
+            { text: "检查打字机", next: 'check_typewriter_5' },
             { text: "返回邮局大厅", next: 'enter_post_office' }
         ]
     },
     check_letter_fragments: {
         description: "你拿起柜台上的信件碎片，碎片边缘参差不齐，似乎是从同一封信上撕下来的。碎片上有残缺的字迹，但无法拼出完整内容。",
         onEnter: () => {
+            gameState.currentLocation = "密语邮局";
+            updateLocation();
             if (!gameState.flags.hasLetterFragments) {
                 gameState.flags.hasLetterFragments = true;
                 addItem("信件碎片");
@@ -805,6 +835,8 @@ const scenes = {
     examine_fragments_detail: {
         description: "你用放大镜仔细查看碎片，发现碎片角落有一行极小的字迹：「完整密码见3号信箱」。看来需要找到那封信。",
         onEnter: () => {
+            gameState.currentLocation = "密语邮局";
+            updateLocation();
             addClue("碎片提示：完整密码在3号信箱");
         },
         actions: [
@@ -813,8 +845,10 @@ const scenes = {
         ]
     },
     open_counter_drawer: {
-        description: "你拉开柜台下方的无锁抽屉，里面放着一枚铜制门禁徽章、一支黑色金属钢笔，以及一份日记碎片的补充说明页。说明页记录了富商通过邮局与外界秘密通信的往事。",
+        description: "你拉开柜台下方的无锁抽屉，里面放着一枚铜制门禁徽章、一支黑色金属钢笔，以及一份日记碎片的补充说明页。说明页记录了富商通过邮局与外界秘密通信的往事。你仔细阅读，上面写着：「2022年3月，密语邮局成为我与外界联系的唯一渠道。通过特殊的编码系统，我们能够安全地传递信息，而不被警方察觉。但我知道，这个系统终会被破解，我的秘密也将暴露。黑色金属钢笔是我签署所有重要文件的工具，它见证了我的所有罪行...」",
         onEnter: () => {
+            gameState.currentLocation = "密语邮局";
+            updateLocation();
             if (!gameState.flags.hasBadge) {
                 gameState.flags.hasBadge = true;
                 addItem("铜制门禁徽章");
@@ -825,14 +859,17 @@ const scenes = {
                 addItem("黑色金属钢笔");
                 showSaveHint("获得：黑色金属钢笔");
             }
+            addClue("补充说明页：记录了密语邮局的秘密通信系统");
         },
         actions: [
             { text: "返回柜台", next: 'check_counter' }
         ]
     },
-    check_typewriter: {
+    check_typewriter_5: {
         description: "老式打字机的按键有些生锈，但似乎还能使用。你注意到键盘上有几个键被频繁使用过：Y、M、X。这或许是个提示。",
         onEnter: () => {
+            gameState.currentLocation = "密语邮局";
+            updateLocation();
             addClue("打字机提示：Y、M、X键磨损严重");
         },
         actions: [
@@ -841,6 +878,10 @@ const scenes = {
     },
     try_password: {
         description: "你站在密码门前，准备输入你推导出的6位混合密码。",
+        onEnter: () => {
+            gameState.currentLocation = "密语邮局";
+            updateLocation();
+        },
         actions: [
             { text: "输入密码 Y, M, X, 7, 4, 1", next: 'win_level5' },
             { text: "返回密码门", next: 'check_password_door' }
@@ -896,6 +937,10 @@ const scenes = {
                 return "第一层机械锁已解开，密码盘完全激活，可以输入6位数字密码了。";
             }
         },
+        onEnter: () => {
+            gameState.currentLocation = "双层钢制保险库";
+            updateLocation();
+        },
         actions: () => {
             if (!gameState.flags.powerOn) {
                 return [
@@ -930,11 +975,15 @@ const scenes = {
                 return "应急电源已启动，电箱内传来稳定的电流嗡鸣声。保险门的供电系统已恢复，电箱上的指示灯发出绿色的光芒，显示系统运行正常。";
             }
         },
+        onEnter: () => {
+            gameState.currentLocation = "双层钢制保险库";
+            updateLocation();
+        },
         actions: () => {
             if (!gameState.flags.powerOn) {
-                const hasGear = gameState.inventory.includes("黄铜齿轮");
+                const hasGear = gameState.inventory.includes("黄铜小齿轮");
                 return [
-                    { text: hasGear ? "⚙️ 插入黄铜齿轮启动电源" : "⚙️ 需要黄铜齿轮", next: 'activate_power', condition: () => hasGear },
+                    { text: hasGear ? "⚙️ 插入黄铜小齿轮启动电源" : "⚙️ 需要黄铜小齿轮", next: 'activate_power', condition: () => hasGear },
                     { text: "仔细检查电箱细节", next: 'examine_emergency_box' },
                     { text: "返回", next: 'enter_level6' }
                 ];
@@ -949,6 +998,8 @@ const scenes = {
     examine_emergency_box: {
         description: "你仔细检查应急电箱的细节，发现电箱上有一些模糊的刻痕，似乎是之前有人尝试操作时留下的。在电箱的角落，你看到一行小字：「齿轮顺时针旋转三圈」。这可能是启动电源的关键提示。",
         onEnter: () => {
+            gameState.currentLocation = "双层钢制保险库";
+            updateLocation();
             addClue("电箱提示：齿轮需顺时针旋转三圈");
         },
         actions: [
@@ -956,8 +1007,10 @@ const scenes = {
         ]
     },
     activate_power: {
-        description: "你将黄铜齿轮对准电箱上的卡槽，平稳插入并顺时针转动。齿轮咬合的瞬间，电箱内传来嗡嗡的电流启动声，应急灯亮度骤然提升，保险门上层的复合验证区亮起微弱的红光。",
+        description: "你将黄铜小齿轮对准电箱上的卡槽，平稳插入并顺时针转动。齿轮咬合的瞬间，电箱内传来嗡嗡的电流启动声，应急灯亮度骤然提升，保险门上层的复合验证区亮起微弱的红光。",
         onEnter: () => {
+            gameState.currentLocation = "双层钢制保险库";
+            updateLocation();
             gameState.flags.powerOn = true;
             showSaveHint("应急电源已启动！");
         },
@@ -968,30 +1021,39 @@ const scenes = {
     insert_badge: {
         description: "你将铜制门禁徽章对准保险门上层的插槽，轻轻推入。徽章完全嵌入的瞬间，验证区发出滴的一声轻响，红光转为柔和的绿光，钥匙孔同步解除机械锁死状态。",
         onEnter: () => {
+            gameState.currentLocation = "双层钢制保险库";
+            updateLocation();
             gameState.flags.badgeVerified = true;
             showSaveHint("徽章验证成功！");
         },
         actions: [
-            { text: "🔑 用黄铜钥匙解锁", next: 'insert_key', condition: () => gameState.inventory.includes("黄铜抽屉钥匙") }
+            { text: "返回保险门", next: 'check_vault_door' }
         ]
     },
     insert_key: {
-        description: "你拿出黄铜抽屉钥匙，对准已解锁的钥匙孔插入并轻轻转动。锁芯发出清脆的\"咔嗒\"声，双层保险门的第一层机械锁彻底解开，密码盘完全激活。",
+        description: '你拿出黄铜抽屉钥匙，对准已解锁的钥匙孔插入并轻轻转动。锁芯发出清脆的"咔嗒"声，双层保险门的第一层机械锁彻底解开，密码盘完全激活。',
         onEnter: () => {
+            gameState.currentLocation = "双层钢制保险库";
+            updateLocation();
             gameState.flags.keyUnlocked = true;
             showSaveHint("钥匙解锁成功！");
         },
         actions: [
-            { text: "🔢 输入6位数字密码", next: 'enter_vault_password', condition: () => gameState.flags.vaultPasswordReady },
-            { text: "返回整合日记碎片", next: 'assemble_diary_password' }
+            { text: "返回保险门", next: 'check_vault_door' }
         ]
     },
     check_metal_shelf: {
         description: "金属置物台由不锈钢制成，表面一尘不染，反射着应急灯的冷光。台面上摆放着一个专门设计的碎片整合板，板上有明显的拼接纹路，显然是为全套日记碎片量身定制的。台下有一个无锁抽屉，旁边放着一些应急工具，包括手电筒、螺丝刀和绝缘胶带。置物台的角落还放着一个小型密码提示器，上面显示着一些模糊的数字。",
         onEnter: () => {
+            gameState.currentLocation = "双层钢制保险库";
+            updateLocation();
             if (!gameState.flags.checkedMetalShelf) {
                 gameState.flags.checkedMetalShelf = true;
-                // 增加线索
+                if (!gameState.flags.hasPen) {
+                    gameState.flags.hasPen = true;
+                    addItem("黑色金属钢笔");
+                    showSaveHint("获得：黑色金属钢笔");
+                }
                 addClue("置物台提示：整合板专为日记碎片设计");
             }
         },
@@ -1005,6 +1067,8 @@ const scenes = {
     check_password_hint: {
         description: "你查看置物台上的密码提示器，上面显示着一行闪烁的文字：「顺序是关键，碎片会指引你」。这似乎是在提示你需要按照正确的顺序整合日记碎片才能获得密码。",
         onEnter: () => {
+            gameState.currentLocation = "双层钢制保险库";
+            updateLocation();
             addClue("提示器信息：顺序是关键，碎片会指引你");
         },
         actions: [
@@ -1013,6 +1077,10 @@ const scenes = {
     },
     check_shelf_drawer: {
         description: "抽屉里放着一些应急工具：手电筒电池、绝缘胶带、小型螺丝刀。没有什么特别的发现。",
+        onEnter: () => {
+            gameState.currentLocation = "双层钢制保险库";
+            updateLocation();
+        },
         actions: [
             { text: "返回", next: 'check_metal_shelf' }
         ]
@@ -1025,6 +1093,10 @@ const scenes = {
                 return "你将全套4片日记碎片放在整合板上，按照边缘纹路仔细拼凑。碎片上的字迹逐渐连成完整的句子：「保险库密码：376924，切记顺序，不可错乱」";
             }
         },
+        onEnter: () => {
+            gameState.currentLocation = "双层钢制保险库";
+            updateLocation();
+        },
         actions: () => {
             if (!gameState.flags.diaryComplete) {
                 return [
@@ -1034,6 +1106,7 @@ const scenes = {
                 const hasMagnifier = gameState.inventory.includes("破碎放大镜");
                 return [
                     { text: hasMagnifier ? "🔍 用放大镜核对密码" : "🔍 需要破碎放大镜", next: 'verify_password', condition: () => hasMagnifier },
+                    { text: "👀 仔细核对密码数字", next: 'verify_password_manual', condition: () => !hasMagnifier },
                     { text: "前往保险门输入密码", next: 'check_vault_door' }
                 ];
             }
@@ -1042,6 +1115,21 @@ const scenes = {
     verify_password: {
         description: "你用破碎放大镜对准整合好的日记碎片，清晰看到数字边缘的标注，确认6位密码376924完全无误。",
         onEnter: () => {
+            gameState.currentLocation = "双层钢制保险库";
+            updateLocation();
+            gameState.flags.vaultPasswordReady = true;
+            addClue("保险库密码确认：376924");
+            showSaveHint("密码已确认！");
+        },
+        actions: [
+            { text: "前往保险门输入密码", next: 'check_vault_door' }
+        ]
+    },
+    verify_password_manual: {
+        description: "你仔细查看整合好的日记碎片，虽然字迹有些模糊，但凭借应急灯的亮光，你确认6位密码是376924。",
+        onEnter: () => {
+            gameState.currentLocation = "双层钢制保险库";
+            updateLocation();
             gameState.flags.vaultPasswordReady = true;
             addClue("保险库密码确认：376924");
             showSaveHint("密码已确认！");
@@ -1051,10 +1139,26 @@ const scenes = {
         ]
     },
     enter_vault_password: {
-        description: "你走到激活的密码盘前，准备输入6位数字密码。",
-        actions: [
-            { text: "输入密码 3, 7, 6, 9, 2, 4", next: 'win_level6' }
-        ]
+        description: () => {
+            if (!gameState.flags.vaultPasswordReady) {
+                return "密码盘已激活，但你还没有确认正确的密码。需要先整合日记碎片确认密码。";
+            }
+            return "你走到激活的密码盘前，准备输入6位数字密码。";
+        },
+        onEnter: () => {
+            gameState.currentLocation = "双层钢制保险库";
+            updateLocation();
+        },
+        actions: () => {
+            if (!gameState.flags.vaultPasswordReady) {
+                return [
+                    { text: "返回整合日记碎片", next: 'assemble_diary_password' }
+                ];
+            }
+            return [
+                { text: "输入密码 3, 7, 6, 9, 2, 4", next: 'win_level6' }
+            ];
+        }
     },
     win_level6: {
         description: "你依次输入3、7、6、9、2、4。密码盘发出滴——的长音验证成功提示，双层保险门内部的双重锁芯同步转动，厚重的钢制大门缓缓向内侧平移敞开。通道尽头透出暖白色柔光，你成功突破了富商设置的最后一道核心防线！",
@@ -1242,7 +1346,7 @@ const scenes = {
             showSaveHint("第八关·完美真相线开始！");
         },
         actions: [
-            { text: "⚡ 用黄铜齿轮启动核验台电源", next: 'truth_start_power', condition: () => gameState.inventory.includes("黄铜齿轮") && !gameState.flags.truthPowerOn },
+            { text: "⚡ 用黄铜小齿轮启动核验台电源", next: 'truth_start_power', condition: () => gameState.inventory.includes("黄铜小齿轮") && !gameState.flags.truthPowerOn },
             { text: "📋 将日记碎片放在核验板", next: 'truth_verify_fragments', condition: () => gameState.flags.truthPowerOn && !gameState.flags.truthFragmentsVerified },
             { text: "🔷 用徽章打开证据卷宗", next: 'truth_unlock_dossier', condition: () => gameState.flags.truthFragmentsVerified && !gameState.flags.truthDossierUnlocked },
             { text: "🔍 用放大镜查看核验台细节", next: 'truth_examine_details', condition: () => gameState.inventory.includes("破碎放大镜") },
@@ -1322,7 +1426,7 @@ const scenes = {
             showSaveHint("第九关·完美真相线开始！");
         },
         actions: [
-            { text: "⚙️ 用黄铜齿轮启动密封舱电源", next: 'l9_truth_power', condition: () => gameState.inventory.includes("黄铜齿轮") && !gameState.flags.l9TruthPowerOn },
+            { text: "⚙️ 用黄铜小齿轮启动密封舱电源", next: 'l9_truth_power', condition: () => gameState.inventory.includes("黄铜小齿轮") && !gameState.flags.l9TruthPowerOn },
             { text: "🔷 用徽章激活权限验证", next: 'l9_truth_badge', condition: () => gameState.flags.l9TruthPowerOn && !gameState.flags.l9TruthBadgeVerified },
             { text: "🔑 用钥匙激活密钥", next: 'l9_truth_key', condition: () => gameState.flags.l9TruthBadgeVerified && !gameState.flags.l9TruthKeyActivated },
             { text: "📋 放置日记碎片完成密钥验证", next: 'l9_truth_seal', condition: () => gameState.flags.l9TruthKeyActivated && !gameState.flags.l9TruthSealed },
@@ -1418,14 +1522,107 @@ const scenes = {
         ]
     },
     truth_end: {
-        description: "你缓步走向通道尽头的玻璃出口，伸手推开玻璃门，温暖的阳光瞬间包裹全身，耳边传来外界的鸟鸣与风声，彻底告别密闭密室的压抑。通道内置的传输设备发出「证据传输完成」的提示音，屏幕定格在「罪证已受理，真相已昭雪」的字样。",
+        description: "你缓步走向通道尽头的玻璃出口，伸手推开玻璃门，温暖的阳光瞬间包裹全身，耳边传来外界的鸟鸣与风声，彻底告别密闭密室的压抑。通道内置的传输设备发出「证据传输完成」的提示音，屏幕定格在「罪证已受理，真相已昭雪」的字样。你成功走出密室，迎接属于你的完美真相结局。",
         onEnter: () => {
             gameState.flags.gameCompleted = true;
             showSaveHint("《深渊密径》全10关完美真相结局达成，解锁【真相守护者】专属成就，全道具收集、全线索核验100%完成");
-            logMessage("终局结语：坚守到底，终见光明。你用耐心与严谨解开了层层谜题，不仅找到了逃生的路，更让隐藏的罪恶无处遁形，这场密室之旅，终以正义收尾。");
         },
         actions: [
-            { text: "重新开始游戏", next: 'start' }
+            { text: "📜 查看周承安的真实身份", next: 'truth_reveal_1' },
+            { text: "🔍 查看密室的设计意图", next: 'truth_reveal_2' },
+            { text: "💼 查看日记碎片的秘密", next: 'truth_reveal_3' },
+            { text: "⚖️ 查看你的正义之举", next: 'truth_reveal_4' },
+            { text: "🌟 查看结局评价", next: 'truth_reveal_5' }
+        ]
+    },
+    truth_reveal_1: {
+        description: `【真相大白】                    
+📜 周承安的真实身份：
+   表面上是成功的商界精英，实则是横跨十年的黑恶组织核心成员。
+   他利用密室作为秘密据点，通过邮局与外界进行非法交易联络。
+   
+   从2018年开始，周承安逐步渗透商界，建立合法的商业帝国作为掩护。
+   他与黑恶势力合作，提供资金通道和商业掩护，换取巨额利益。
+   通过密语邮局的秘密渠道，他们的交易从未被警方发现。
+   但随着调查深入，周承安的罪行逐渐暴露，他选择了失踪逃避。`,
+        actions: [
+            { text: "⬅️ 返回", next: 'truth_end' },
+            { text: "➡️ 继续查看", next: 'truth_reveal_2' }
+        ]
+    },
+    truth_reveal_2: {
+        description: `  【真相大白】                    
+🔍 密室的设计意图：
+   第一关的封闭书房是周承安的日常办公区，挂钟机关通往秘密档案室；
+   第二关的隐秘档案室存放着他与黑恶势力的往来证据；
+   第三关的断电监控室是他故意切断电源以隐藏监控记录；
+   第四关的镜像书房是他为躲避追杀而设计的逃生通道；
+   第五关的密语邮局是他与外界秘密通信的中转站；
+   第六关的双层保险库是他存放核心罪证的终极密室。
+   
+   整个密室系统设计精密，每一关都有特定的功能和防护机制。
+   周承安精心布置了这些机关，既保护了秘密，也为可能的逃生留了后路。
+   但他没有想到，这些机关最终成为了揭露他罪行的关键线索。`,
+        actions: [
+            { text: "⬅️ 返回", next: 'truth_end' },
+            { text: "➡️ 继续查看", next: 'truth_reveal_3' }
+        ]
+    },
+    truth_reveal_3: {
+        description: `【真相大白】                    
+💼 日记碎片的秘密：
+   四片日记碎片完整记录了周承安的犯罪历程——
+   
+   碎片1（2018年3月）：记录了周承安在商界崛起的过程。
+   他如何在商界站稳脚跟，建立密室作为据点，开始他的双重生活。
+   
+   碎片2（2019年6月）：记录了周承安与黑恶势力的秘密合作。
+   他们通过邮局的秘密渠道进行交易，从未被发现，但他知道这是一条不归路。
+   
+   碎片3（2020年11月）：记录了周承安故意断电销毁监控证据。
+   警方开始调查时，他切断了主电源，所有监控数据都消失了。
+   
+   碎片4（2021年8月）：记录了周承安设计镜像密室作为逃生通道。
+   他预感到秘密终将暴露，为自己准备了最后的退路，但核心罪证仍藏在保险库中。`,
+        actions: [
+            { text: "⬅️ 返回", next: 'truth_end' },
+            { text: "➡️ 继续查看", next: 'truth_reveal_4' }
+        ]
+    },
+    truth_reveal_4: {
+        description: `  【真相大白】                    
+⚖️ 你的正义之举：
+   作为私家侦探，你没有选择逃避，而是坚持收集全部证据；
+   你破解了周承安精心设计的重重机关，揭露了他的双重身份；
+   你将所有罪证完整提交，让真相大白于天下；
+   你的勇敢与坚持，让正义最终战胜了邪恶。
+   
+   你从第一关的封闭书房开始，一步步破解了周承安设计的所有机关。
+   你收集了四片日记碎片，拼凑出了完整的犯罪历程。
+   你发现了密语邮局的秘密通信渠道，找到了双层保险库的核心罪证。
+   你没有选择仓促逃离，也没有选择妥协交易，而是坚持到底。
+   你完成了委托人的委托，也完成了作为侦探的使命。`,
+        actions: [
+            { text: "⬅️ 返回", next: 'truth_end' },
+            { text: "➡️ 继续查看", next: 'truth_reveal_5' }
+        ]
+    },
+    truth_reveal_5: {
+        description: ` 【真相大白】                    
+🌟 结局评价：【完美真相结局】
+   你不仅成功逃离了密室，更完成了作为侦探的使命；
+   周承安的犯罪网络已被彻底瓦解，等待他的将是法律的严惩；
+   你守护了真相，也守护了正义，这是属于你的荣耀时刻！
+   
+   周承安的失踪案终于真相大白，他精心设计的密室成为了揭露他罪行的关键。
+   警方根据你提供的证据，成功逮捕了周承安及其同伙。
+   那些被他伤害的人，终于得到了正义的伸张。
+   你作为私家侦探，不仅完成了委托，更守护了社会的公平与正义。
+    感谢游玩《深渊密径》，真相永不缺席！         
+终局结语：坚守到底，终见光明。你用耐心与严谨解开了层层谜题，不仅找到了逃生的路，更让隐藏的罪恶无处遁形，这场密室之旅，终以正义收尾。`,
+        actions: [
+            { text: "⬅️ 返回", next: 'truth_end' },
+            { text: "🔄 重新开始游戏", next: 'start' }
         ]
     },
     level8_escape: {
@@ -1438,7 +1635,8 @@ const scenes = {
         actions: [
             { text: "🧹 清理地面杂物", next: 'escape_clear_obstacles' },
             { text: "🔦 用手电筒照亮角落", next: 'escape_use_flashlight', condition: () => gameState.inventory.includes("小型手电筒") },
-            { text: "🚪 拉动尽头闸门拉手", next: 'escape_open_gate' }
+            { text: "� 仔细检查通道角落", next: 'escape_check_corners', condition: () => !gameState.inventory.includes("小型手电筒") },
+            { text: "� 拉动尽头闸门拉手", next: 'escape_open_gate' }
         ]
     },
     escape_clear_obstacles: {
@@ -1453,6 +1651,16 @@ const scenes = {
     },
     escape_use_flashlight: {
         description: "你打开小型手电筒，照亮通道角落。确认全程安全，没有任何隐藏机关或危险。",
+        onEnter: () => {
+            gameState.flags.escapeLightOn = true;
+            showSaveHint("通道确认安全！");
+        },
+        actions: [
+            { text: "继续前进", next: 'level8_escape' }
+        ]
+    },
+    escape_check_corners: {
+        description: "你仔细检查通道角落，虽然光线昏暗，但凭借应急灯的微光，你确认全程安全，没有任何隐藏机关或危险。",
         onEnter: () => {
             gameState.flags.escapeLightOn = true;
             showSaveHint("通道确认安全！");
@@ -1489,7 +1697,8 @@ const scenes = {
         actions: [
             { text: "📋 检查逃生预备清单", next: 'l9_escape_checklist' },
             { text: "🔦 用手电筒确认舱内安全", next: 'l9_escape_flashlight', condition: () => gameState.inventory.includes("小型手电筒") },
-            { text: "🔘 按下启动按钮", next: 'l9_escape_launch' }
+            { text: "� 仔细检查舱内安全", next: 'l9_escape_check_safety', condition: () => !gameState.inventory.includes("小型手电筒") },
+            { text: "� 按下启动按钮", next: 'l9_escape_launch' }
         ]
     },
     l9_escape_checklist: {
@@ -1511,10 +1720,20 @@ const scenes = {
             { text: "准备启动", next: 'level9_escape' }
         ]
     },
+    l9_escape_check_safety: {
+        description: "你仔细检查舱内每个角落，虽然光线昏暗，但凭借应急灯的微光，你确认舱内没有隐藏机关或危险。虽然不如手电筒清晰，但足够确认安全。",
+        onEnter: () => {
+            gameState.flags.l9EscapePrepDone = true;
+            showSaveHint("舱内安全确认！");
+        },
+        actions: [
+            { text: "准备启动", next: 'level9_escape' }
+        ]
+    },
     l9_escape_launch: {
         description: () => {
             if (!gameState.flags.l9EscapePrepDone) {
-                return "建议先用手电筒确认舱内安全，再启动逃生程序。";
+                return "建议先确认舱内安全，再启动逃生程序。";
             }
             return "你按下启动按钮，逃生舱门自动开启，前方直通第十关仓促逃离结局。自由就在眼前！";
         },
@@ -1547,10 +1766,88 @@ const scenes = {
         onEnter: () => {
             gameState.flags.gameCompleted = true;
             showSaveHint("《深渊密径》全10关仓促逃离结局达成，解锁【极速脱身者】专属成就，速通流程100%完成");
-            logMessage("终局结语：平安离场，亦是归途。你选择了最稳妥的方式逃离密室，远离了所有纷争与秘密，得到了属于自己的平静自由。");
         },
         actions: [
-            { text: "重新开始游戏", next: 'start' }
+            { text: "🏃 查看你的选择", next: 'escape_reveal_1' },
+            { text: "❓ 查看未解之谜", next: 'escape_reveal_2' },
+            { text: "⚠️ 查看后果与影响", next: 'escape_reveal_3' },
+            { text: "🌙 查看结局评价", next: 'escape_reveal_4' }
+        ]
+    },
+    escape_reveal_1: {
+        description: `
+                  【仓促逃离结局】                  
+🏃 你的选择：
+   当面对真相与安全的抉择时，你选择了保全自身；
+   你放弃了深入探索的机会，选择了最直接的逃生路线；
+   从第七关选择应急通道开始，你一路清理障碍、启动设备，
+   没有丝毫拖沓，只为尽快离开这个危险的地方。
+   
+   作为私家侦探，你本应该坚持寻找真相，完成委托。
+   但面对未知的危险和复杂的机关，你选择了退缩。
+   你没有收集到足够的证据，也没有了解周承安失踪的真正原因。
+   你只是活着走出了密室，但委托人的期待和真相都被你抛在了身后。`,
+        actions: [
+            { text: "⬅️ 返回", next: 'escape_end' },
+            { text: "➡️ 继续查看", next: 'escape_reveal_2' }
+        ]
+    },
+    escape_reveal_2: {
+        description: `
+                  【仓促逃离结局】                  
+❓ 未解之谜：
+   周承安的真实身份依然成谜，他的犯罪网络仍在暗处运作；
+   四片日记碎片记录的秘密，你永远无法得知完整内容；
+   密语邮局的泛黄信件、双层保险库的核心罪证，
+   这些都将成为永远的秘密，埋藏在密室深处。
+   
+   你永远不会知道周承安是如何在商界崛起的；
+   你永远不会知道他为什么要建立这个密室系统；
+   你永远不会知道他失踪的真正原因；
+   你永远不会知道那些被他伤害的人的命运。
+   这些秘密将随着你的离开，永远消失在黑暗中。`,
+        actions: [
+            { text: "⬅️ 返回", next: 'escape_end' },
+            { text: "➡️ 继续查看", next: 'escape_reveal_3' }
+        ]
+    },
+    escape_reveal_3: {
+        description: `
+                  【仓促逃离结局】                  
+⚠️ 后果与影响：
+   你平安脱身，但没有带走任何证据；
+   周承安的罪行没有被揭露，他将继续逍遥法外；
+   那些被他伤害的人，依然无法得到正义的伸张；
+   你虽然获得了自由，但内心或许永远会有一个疑问：
+   '如果我当时选择留下，结局会不会不同？'
+   
+   委托人对你失望透顶，你的侦探生涯可能就此终结。
+   周承安的犯罪网络继续运作，更多人将受到伤害。
+   警方依然无法找到周承安，案件成为悬案。
+   你虽然活着，但你的良心将永远受到谴责。`,
+        actions: [
+            { text: "⬅️ 返回", next: 'escape_end' },
+            { text: "➡️ 继续查看", next: 'escape_reveal_4' }
+        ]
+    },
+    escape_reveal_4: {
+        description: `
+                  【仓促逃离结局】                  
+🌙 结局评价：【仓促逃离结局】
+   你成功逃离了密室，完成了最基本的生存目标；
+   但你放弃了作为侦探的使命，也放弃了追寻真相的机会；
+   这是一个安全的结局，但不是一个圆满的结局；
+   有时候，活着本身就需要勇气，你做到了。
+   
+   你选择了生存，但失去了尊严和使命感。
+   你保全了自己，但牺牲了正义和真相。
+   这是一个懦夫的选择，虽然可以理解，但无法被原谅。
+   你本可以成为英雄，但你选择了做逃兵。
+       感谢游玩《深渊密径》，生存亦是选择！         
+终局结语：平安离场，亦是归途。你选择了最稳妥的方式逃离密室，远离了所有纷争与秘密，得到了属于自己的平静自由。但请记住，有些秘密，一旦放弃，就再也无法找回。`,
+        actions: [
+            { text: "⬅️ 返回", next: 'escape_end' },
+            { text: "🔄 重新开始游戏", next: 'start' }
         ]
     },
     level8_compromise: {
@@ -1617,7 +1914,8 @@ const scenes = {
             { text: "📜 将协议放入封存盒", next: 'l9_compromise_seal', condition: () => gameState.inventory.includes("黑色金属钢笔") },
             { text: "📁 将证据放入隐匿抽屉", next: 'l9_compromise_hide' },
             { text: "🔦 用手电筒查看隐蔽出口", next: 'l9_compromise_flashlight', condition: () => gameState.inventory.includes("小型手电筒") },
-            { text: "🚪 查看隐蔽逃生口", next: 'l9_compromise_exit' }
+            { text: "� 仔细查看隐蔽出口", next: 'l9_compromise_check_exit', condition: () => !gameState.inventory.includes("小型手电筒") },
+            { text: "� 查看隐蔽逃生口", next: 'l9_compromise_exit' }
         ]
     },
     l9_compromise_seal: {
@@ -1642,6 +1940,15 @@ const scenes = {
     },
     l9_compromise_flashlight: {
         description: "你用手电筒照亮墙面角落，隐蔽逃生口的缝隙清晰显现，确认出口位置。",
+        onEnter: () => {
+            addClue("隐蔽出口位置已确认");
+        },
+        actions: [
+            { text: "继续操作", next: 'level9_compromise' }
+        ]
+    },
+    l9_compromise_check_exit: {
+        description: "你仔细查看墙面角落，虽然光线昏暗，但凭借小灯的微光，你找到了隐蔽逃生口的缝隙位置。",
         onEnter: () => {
             addClue("隐蔽出口位置已确认");
         },
@@ -1685,10 +1992,109 @@ const scenes = {
         onEnter: () => {
             gameState.flags.gameCompleted = true;
             showSaveHint("《深渊密径》全10关妥协隐藏结局达成，解锁【隐秘博弈者】专属成就，隐藏流程100%完成");
-            logMessage("终局结语：择路而行，低调脱身。你在真相与脱身之间做出了自己的选择，遵守约定，全身而退，迎来了属于你的隐秘终局。");
         },
         actions: [
-            { text: "重新开始游戏", next: 'start' }
+            { text: "🤝 查看你的选择", next: 'compromise_reveal_1' },
+            { text: "📜 查看协议的内容", next: 'compromise_reveal_2' },
+            { text: "⚖️ 查看真相与谎言的边界", next: 'compromise_reveal_3' },
+            { text: "🌫️ 查看后果与影响", next: 'compromise_reveal_4' },
+            { text: "🌓 查看结局评价", next: 'compromise_reveal_5' }
+        ]
+    },
+    compromise_reveal_1: {
+        description: `【妥协交易结局】                  
+🤝 你的选择：
+   面对真相与安全的两难抉择，你选择了第三条路——妥协；
+   你用黑色金属钢笔在神秘协议上签下名字，
+   承诺放弃公开核心证据，换取自身安全与逃生资格；
+   这是与魔鬼的交易，但你别无选择。
+   
+   作为私家侦探，你本应坚持正义，揭露真相。
+   但面对周承安精心设计的密室和可能的生命危险，
+   你选择了保全自己，放弃了作为侦探的使命感。
+   你签署了协议，成为了周承安的共谋，
+   虽然你活着走出了密室，但你的灵魂已经被出卖。`,
+        actions: [
+            { text: "⬅️ 返回", next: 'compromise_end' },
+            { text: "➡️ 继续查看", next: 'compromise_reveal_2' }
+        ]
+    },
+    compromise_reveal_2: {
+        description: `
+                  【妥协交易结局】                  
+📜 协议的内容：
+   你同意封存周承安的核心罪证，不向外界透露密室的存在；
+   作为交换，你获得了这条隐秘的逃生通道；
+   双方各退一步，你保全了性命，周承安保全了秘密；
+   这是一份没有赢家的协议，只有暂时的和平。
+   
+   这份协议是你亲手签署的卖身契。
+   你放弃了揭露真相的权利，放弃了为受害者伸张正义的机会。
+   你成为了周承安的帮凶，帮助他继续隐藏罪行。
+   虽然你获得了自由，但你失去了作为人的尊严和良知。
+   这份协议将永远成为你心中的阴影，提醒你曾经的懦弱。`,
+        actions: [
+            { text: "⬅️ 返回", next: 'compromise_end' },
+            { text: "➡️ 继续查看", next: 'compromise_reveal_3' }
+        ]
+    },
+    compromise_reveal_3: {
+        description: `
+                  【妥协交易结局】                  
+⚖️ 真相与谎言的边界：
+   你知道周承安是黑恶组织成员，但选择了沉默；
+   你保留了部分日记碎片，但永远无法拼凑完整真相；
+   密语邮局的泛黄信件、双层保险库的罪证，
+   这些都将被永远封存，成为历史的尘埃。
+   
+   你站在真相与谎言的边界上，选择了谎言。
+   你知道周承安的罪行，但你选择了保护他而不是揭露他。
+   你知道那些受害者还在等待正义，但你选择了无视他们的痛苦。
+   你选择了沉默，成为了罪恶的帮凶。
+   你的沉默不是金，而是对正义的背叛。`,
+        actions: [
+            { text: "⬅️ 返回", next: 'compromise_end' },
+            { text: "➡️ 继续查看", next: 'compromise_reveal_4' }
+        ]
+    },
+    compromise_reveal_4: {
+        description: `
+                  【妥协交易结局】                  
+🌫️ 后果与影响：
+   你平安脱身，但背负着沉重的秘密；
+   周承安的罪行没有被完全揭露，他将继续在暗处活动；
+   你或许会在深夜惊醒，想起那些被你放弃的证据；
+   但你也告诉自己：活着，才有希望。
+   
+   你的妥协让周承安得以继续逍遥法外。
+   他的犯罪网络继续运作，更多人将受到伤害。
+   那些本可以得救的人，因为你的沉默而陷入绝望。
+   你的良心将永远受到谴责，你的灵魂将永远无法安宁。
+   你虽然活着，但你已经死了——死在良知的审判中。`,
+        actions: [
+            { text: "⬅️ 返回", next: 'compromise_end' },
+            { text: "➡️ 继续查看", next: 'compromise_reveal_5' }
+        ]
+    },
+    compromise_reveal_5: {
+        description: `
+                  【妥协交易结局】                  
+🌓 结局评价：【妥协交易结局】
+   你在真相与生存之间找到了平衡点；
+   这不是最正义的结局，也不是最安全的结局；
+   但你用自己的方式，在这场博弈中全身而退；
+   有时候，妥协不是懦弱，而是另一种智慧。
+   
+   但这真的是智慧吗？还是只是懦弱的借口？
+   你选择了生存，但失去了尊严和良知。
+   你选择了妥协，但成为了罪恶的帮凶。
+   这不是智慧，这是背叛——对正义的背叛，对良知的背叛。
+   你本可以成为英雄，但你选择了做懦夫。
+       感谢游玩《深渊密径》，博弈亦是生存！         
+终局结语：择路而行，低调脱身。你在真相与脱身之间做出了自己的选择，遵守约定，全身而退，迎来了属于你的隐秘终局。但请记住，有些选择，一旦做出，就再也无法挽回。你的灵魂将永远背负着这份沉重的秘密。`,
+        actions: [
+            { text: "⬅️ 返回", next: 'compromise_end' },
+            { text: "🔄 重新开始游戏", next: 'start' }
         ]
     }
 };
@@ -1726,10 +2132,35 @@ function updateUI() {
             const btn = document.createElement('button');
             btn.className = 'action-btn';
             btn.textContent = action.text;
-            btn.onclick = () => {
-                logMessage(`你选择了：${action.text}`);
-                changeScene(action.next);
+            btn.style.position = 'relative';
+            btn.style.zIndex = '10';
+            btn.style.cursor = 'pointer';
+            btn.style.userSelect = 'none';
+            
+            // 使用闭包保存当前action的值
+            (function(currentAction) {
+                // 立即执行的点击处理
+                btn.onclick = function(e) {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    const actionText = this.textContent;
+                    logMessage(`你选择了：${actionText}`);
+                    // 直接执行场景切换，不使用setTimeout
+                    changeScene(currentAction.next);
+                };
+            })(action);
+            
+            // 添加鼠标按下效果
+            btn.onmousedown = function() {
+                this.style.transform = 'scale(0.95)';
+                this.style.background = 'var(--btn-hover)';
             };
+            
+            // 添加鼠标释放效果
+            btn.onmouseup = function() {
+                this.style.transform = 'scale(1)';
+            };
+            
             actionsEl.appendChild(btn);
         }
     });
@@ -1750,6 +2181,7 @@ function addItem(name) {
     if (!gameState.inventory.includes(name)) {
         gameState.inventory.push(name);
         logMessage(`获得道具：${name}`);
+        showNotification(`获得道具：${name}`, 'item');
     }
 }
 
@@ -1757,6 +2189,7 @@ function addClue(text) {
     if (!gameState.clues.includes(text)) {
         gameState.clues.push(text);
         logMessage(`发现线索：${text}`);
+        showNotification(`发现线索：${text}`, 'clue');
     }
 }
 
@@ -1777,6 +2210,26 @@ function logMessage(msg) {
     const entry = document.createElement('div');
     entry.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
     log.prepend(entry);
+}
+
+function showNotification(message, type) {
+    const notification = document.getElementById('notification');
+    notification.textContent = message;
+    
+    // 移除之前的类型类
+    notification.classList.remove('item-notification', 'clue-notification');
+    
+    // 根据类型添加对应的类
+    if (type === 'item') {
+        notification.classList.add('item-notification');
+    } else if (type === 'clue') {
+        notification.classList.add('clue-notification');
+    }
+    
+    notification.classList.add('show');
+    setTimeout(() => {
+        notification.classList.remove('show');
+    }, 3500); // 延长到3.5秒
 }
 
 function showSaveHint(text) {
